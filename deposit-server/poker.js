@@ -16,7 +16,7 @@ module.exports = function init({ db, send, readBody, authUser, cfg, PLAY }) {
 CREATE TABLE IF NOT EXISTS poker_hands (id INTEGER PRIMARY KEY AUTOINCREMENT, tbl TEXT, no INTEGER, pot_c INTEGER, rake_c INTEGER, players INTEGER, ts INTEGER);
 CREATE TABLE IF NOT EXISTS poker_log (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, kind TEXT, amount_c INTEGER, tbl TEXT, ts INTEGER);`);
   const plog = (uid, kind, c, tb) => db.prepare('INSERT INTO poker_log (uid,kind,amount_c,tbl,ts) VALUES (?,?,?,?,?)').run(uid, kind, c, tb, Date.now());
-  const pay = (uid, c) => { if (c > 0) db.prepare('UPDATE users SET pool_c = pool_c + ? WHERE id=?').run(c, uid); };
+  const pay = (uid, c) => { if (c > 0) db.prepare('UPDATE users SET bal_c = bal_c + ? WHERE id=?').run(c, uid); };   // chips come from and go back to the CR balance
 
   // after a restart no table survives: give every seat its chips back
   const boot = db.prepare('SELECT * FROM poker_seats').all();
@@ -58,21 +58,21 @@ CREATE TABLE IF NOT EXISTS poker_log (id INTEGER PRIMARY KEY AUTOINCREMENT, uid 
     if (!(buy >= r.min && buy <= r.max)) throw err('Buy in between ' + toCR(r.min) + ' and ' + toCR(r.max) + ' CR.');
     if (seatedAt(u.id)) throw err('You are already seated at a poker table. Leave it first.');
     const h = crypto.createHash('sha256').update(String(ip)).digest('hex').slice(0, 16); if (t.seats.some(s => s && ipOf.get(s.uid) === h)) throw err('Another player on your connection is already at this table.');
-    tx(() => { const w = W(u.id); if (w.lock_c > 0) throw err('CR you bought has to be played through once before you can use it at a poker table. Play a few other games first.');
-      if (w.pool_c < buy) throw err('You need ' + toCR(buy) + ' CR in play. Load skins or CR into play first.');
-      db.prepare('UPDATE users SET pool_c = pool_c - ? WHERE id=?').run(buy, u.id);
+    tx(() => { const w = W(u.id), free = Math.max(0, w.bal_c - w.lock_c);   // CR you bought stays locked until it has been played through in the other games
+      if (free < buy) throw err(w.bal_c >= buy ? 'Part of your CR is bought CR that must be played through once in the other games before poker. You can use ' + toCR(free) + ' CR now.' : 'You need ' + toCR(buy) + ' CR in your balance.');
+      db.prepare('UPDATE users SET bal_c = bal_c - ? WHERE id=?').run(buy, u.id);
       db.prepare('INSERT INTO poker_seats (uid,tbl,seat,stack_c,since) VALUES (?,?,?,?,?)').run(u.id, t.id, seat, buy, Date.now()); plog(u.id, 'buy in', buy, t.id); t.sit(seat, u.id, u.name || 'Player', buy); });
     ipOf.set(u.id, h); ensure(); step(); return { ok: true, table: t.id };
   };
   const mine = u => { const r = seatedAt(u.id); if (!r) throw err('You are not seated at a poker table.'); const t = tables.get(r.tbl); if (!t) throw err('That table is closed.'); return t; };
   const topUp = (u, b) => { const t = mine(u), st = stakeOf(t.stake), r = buyRange(st), add = Math.round(+b.amount * 100), s = t.seats[t.idx(u.id)];
     if (!(add > 0)) throw err('Enter an amount.'); if (s.stack + add > r.max) throw err('The most you can have at this table is ' + toCR(r.max) + ' CR.');
-    tx(() => { const w = W(u.id); if (w.lock_c > 0) throw err('CR you bought has to be played through once first.'); if (w.pool_c < add) throw err('Not enough CR in play.'); t.topUp(u.id, add); db.prepare('UPDATE users SET pool_c = pool_c - ? WHERE id=?').run(add, u.id); db.prepare('UPDATE poker_seats SET stack_c = stack_c + ? WHERE uid=?').run(add, u.id); plog(u.id, 'top up', add, t.id); });
+    tx(() => { const w = W(u.id); if (Math.max(0, w.bal_c - w.lock_c) < add) throw err('Not enough usable CR in your balance (bought CR must be played through first).'); t.topUp(u.id, add); db.prepare('UPDATE users SET bal_c = bal_c - ? WHERE id=?').run(add, u.id); db.prepare('UPDATE poker_seats SET stack_c = stack_c + ? WHERE uid=?').run(add, u.id); plog(u.id, 'top up', add, t.id); });
     return { ok: true }; };
   const act = (u, b) => { const t = mine(u); const was = t.live; t.act(u.id, String(b.a || ''), Math.round(+b.amt * 100) || 0, Date.now()); if (was && !t.live) afterHand(t); return { ok: true }; };
 
   // ---------- views ----------
-  const wal = u => { const w = W(u.id); return { pool: w.pool_c, lock: w.lock_c, bal: w.bal_c }; };
+  const wal = u => { const w = W(u.id); return { pool: Math.max(0, w.bal_c - w.lock_c), lock: w.lock_c, bal: w.bal_c }; };   // 'pool' = CR you can sit with
   const lobby = u => { const me = seatedAt(u.id); return { ok: true, on: ON, me: me ? { table: me.tbl, seat: me.seat } : null, wallet: wal(u), minBb: MIN_BB, maxBb: MAX_BB,
     stakes: STAKES.map(st => ({ id: st.id, name: st.name, sb: st.sb, bb: st.bb, ...buyRange(st), tables: [...tables.values()].filter(t => t.stake === st.id).map(t => ({ id: t.id, seated: count(t), seats: SEATS, playing: t.live, names: t.seats.filter(Boolean).map(s => s.name) })) })) }; };
   const state = (u, id, ver) => { const t = tables.get(id); if (!t) throw err('That table is closed.'); const me = t.idx(u.id) >= 0;

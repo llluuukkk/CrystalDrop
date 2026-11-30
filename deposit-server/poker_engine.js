@@ -167,7 +167,7 @@ class Table {
     const my = me >= 0 ? this.seats[me] : null, turn = !!(my && this.live && this.actor === me);
     return { ver: this.ver, hand: this.handNo, live: this.live, street: this.street, board: this.board.map(cardStr), pot: this.live ? pot : 0, seats, button: this.button, last: this.last, rakePct: undefined,
       turn, deadline: this.live && this.actor >= 0 ? this.deadline : 0, nextAt: !this.live ? this.nextAt : 0, sb: this.sb, bb: this.bb,
-      opts: turn ? { toCall: this.toCall(me), minRaiseTo: Math.min(this.minRaiseTo(), my.bet + my.stack), maxTo: my.bet + my.stack, canRaise: my.canRaise && this.active().some(j => j !== me && this.canAct(j)), curBet: this.curBet } : null, mySeat: me, now };
+      opts: turn ? { toCall: this.toCall(me), minRaiseTo: Math.min(this.minRaiseTo(), my.bet + my.stack), maxTo: my.bet + my.stack, canRaise: my.canRaise && my.bet + my.stack > this.curBet && this.active().some(j => j !== me && this.canAct(j)), curBet: this.curBet } : null, mySeat: me, now };
   }
 }
 
