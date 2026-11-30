@@ -10,7 +10,7 @@ const STAKES = [{ id: 's1', name: '0.10 / 0.20', sb: 10, bb: 20 }, { id: 's2', n
 const MIN_BB = 40, MAX_BB = 100, SEATS = 6, MAX_TABLES = 12, IDLE_KICK_MS = 3 * 60000;
 
 module.exports = function init({ db, send, readBody, authUser, cfg, PLAY }) {
-  const E = process.env, ON = E.POKER !== 'off', RAKE = Math.min(0.1, Math.max(0, E.POKER_RAKE === undefined || E.POKER_RAKE === '' ? 0.05 : +E.POKER_RAKE)), CAP_BB = +E.POKER_RAKE_CAP_BB || 3;
+  const E = process.env, ON = E.POKER === 'on', RAKE = Math.min(0.1, Math.max(0, E.POKER_RAKE === undefined || E.POKER_RAKE === '' ? 0.05 : +E.POKER_RAKE)), CAP_BB = +E.POKER_RAKE_CAP_BB || 3;
   const { tx, W, toCR } = PLAY.kit;
   db.exec(`CREATE TABLE IF NOT EXISTS poker_seats (uid TEXT PRIMARY KEY, tbl TEXT NOT NULL, seat INTEGER NOT NULL, stack_c INTEGER NOT NULL, since INTEGER);
 CREATE TABLE IF NOT EXISTS poker_hands (id INTEGER PRIMARY KEY AUTOINCREMENT, tbl TEXT, no INTEGER, pot_c INTEGER, rake_c INTEGER, players INTEGER, ts INTEGER);
