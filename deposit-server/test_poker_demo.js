@@ -1,6 +1,6 @@
 // node --no-warnings test_poker_demo.js — the owner-only practice table: bots play, no real CR moves, others are refused
 process.env.DB_FILE = '/tmp/poker_demo_test.db'; try { require('fs').unlinkSync('/tmp/poker_demo_test.db'); } catch (e) {}
-Object.assign(process.env, { PROVIDER: 'mock', ADMIN_TOKEN: 't', SITE_URL: 'https://site.test', EMAIL_PROVIDER: 'console', POKER: 'on', POKER_DEMO: 'tomkins@example.com', POKER_RATE: '5000', POKER_BOT_MS: '0.01', POKER_GAP_MS: '20', PAY_RATE: '9999' });
+Object.assign(process.env, { PROVIDER: 'mock', ADMIN_TOKEN: 't', SITE_URL: 'https://site.test', EMAIL_PROVIDER: 'console', POKER: 'on', POKER_DEMO: 'tomkins@example.com', POKER_RATE: '5000', POKER_BOT_MS: '0.01', POKER_GAP_MS: '20', POKER_RUN_MS: '20', PAY_RATE: '9999' });
 const { server, db, POKER } = require('./server.js'); let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m); } else console.log('PASS ' + m); };
 server.listen(0, async () => {

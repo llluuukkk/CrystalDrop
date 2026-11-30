@@ -95,6 +95,8 @@ Off by default. Set `POKER=on` in Render's Environment to enable it.
 - If the server restarts, every seat is refunded from the last hand end. Render free instances that sleep will trigger this.
 - Not provably fair (server shuffle with crypto.randomInt). Collusion, bots and chip-dumping are real risks with real money; watch the admin tab and the `poker_hands` / `poker_log` tables.
 
+**All-in run-out.** When everyone left in a hand is all-in, the cards are turned face up with each player's win chance, then the flop, turn and river are dealt slowly. `POKER_RUN_MS` sets the pause in milliseconds (default 2800); set it to 0 for the old instant deal.
+
 **Practice table (owner only).** Set `POKER_DEMO` to your account's email or display name (comma-separated for several). That account gets a "Play vs bots" card in the Poker lobby: a 1/2 table with 5 bots and free practice chips. No CR is used, nothing is paid, no rake, nothing is stored. To turn it off once real players are here, delete the `POKER_DEMO` variable (or leave it empty).
 
 ## Keeping the database safe (do this on Render)

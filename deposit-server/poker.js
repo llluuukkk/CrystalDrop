@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS poker_log (id INTEGER PRIMARY KEY AUTOINCREMENT, uid 
   // ---------- tables ----------
   const tables = new Map(), ipOf = new Map(), idleSince = new Map();   // ipOf: uid -> ip hash while seated
   const mkTable = st => { const n = [...tables.values()].filter(t => t.stake === st.id).length + 1, id = st.id + '-' + n;
-    const t = new Table({ sb: st.sb, bb: st.bb, seats: SEATS, rakePct: RAKE, rakeCap: st.bb * CAP_BB, gapMs: E.POKER_GAP_MS === undefined ? 4000 : +E.POKER_GAP_MS, turnMs: +E.POKER_TURN_MS || 25000 }); t.id = id; t.stake = st.id; t.wasLive = false; tables.set(id, t); return t; };
+    const t = new Table({ sb: st.sb, bb: st.bb, seats: SEATS, rakePct: RAKE, rakeCap: st.bb * CAP_BB, gapMs: E.POKER_GAP_MS === undefined ? 4000 : +E.POKER_GAP_MS, turnMs: +E.POKER_TURN_MS || 25000, runMs: E.POKER_RUN_MS === undefined ? 2800 : +E.POKER_RUN_MS }); t.id = id; t.stake = st.id; t.wasLive = false; tables.set(id, t); return t; };
   const ensure = () => { STAKES.forEach(st => { const mine = [...tables.values()].filter(t => t.stake === st.id); if (!mine.length) mkTable(st); else if (mine.every(t => t.seats.filter(Boolean).length >= SEATS - 1) && mine.length < MAX_TABLES) mkTable(st); }); };
   ensure();
   const stakeOf = id => STAKES.find(s => s.id === id);
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS poker_log (id INTEGER PRIMARY KEY AUTOINCREMENT, uid 
   const demoOf = uid => demos.get(uid) || null;
   const startDemo = u => {
     if (!demoOk(u)) throw err('The practice table is not available.'); if (seatedAt(u.id)) throw err('Leave your poker table first.'); if (demos.has(u.id)) return { ok: true, table: demos.get(u.id).id };
-    const st = STAKES[1], t = new Table({ sb: st.sb, bb: st.bb, seats: SEATS, rakePct: 0, rakeCap: 0, gapMs: E.POKER_GAP_MS === undefined ? 2500 : +E.POKER_GAP_MS, turnMs: +E.POKER_TURN_MS || 25000 });
+    const st = STAKES[1], t = new Table({ sb: st.sb, bb: st.bb, seats: SEATS, rakePct: 0, rakeCap: 0, gapMs: E.POKER_GAP_MS === undefined ? 2500 : +E.POKER_GAP_MS, turnMs: +E.POKER_TURN_MS || 25000, runMs: E.POKER_RUN_MS === undefined ? 2800 : +E.POKER_RUN_MS });
     t.id = 'demo-' + u.id.slice(0, 8); t.stake = st.id; t.demo = true; t.owner = u.id; t._seen = Date.now(); t.sit(0, u.id, u.name || 'You', DEMO_STACK); BOTS.forEach((n, k) => t.sit(k + 1, 'bot-' + (k + 1), n, DEMO_STACK));
     demos.set(u.id, t); return { ok: true, table: t.id }; };
   const botStrength = (t, i) => { const s = t.seats[i], h = s.hole, b = t.board;
