@@ -125,7 +125,7 @@ class Table {
   // time passes: a slow player is folded (or checked), and the next hand starts after a short pause
   tick(now) {
     if (this.live) {
-      if (this.runout) { if (now < this.runAt) return false; if (this.street === 3) { this.showdown(now); return true; } this.nextStreet(); this.runAt = now + Math.round(this.runMs * (this.street === 3 ? 1.4 : 1)); return true; }
+      if (this.runout) { if (now < this.runAt) return false; if (this.street === 3) { this.showdown(now); return true; } this.nextStreet(); this.runAt = now + Math.round(this.runMs * (this.street === 1 ? 1.7 : this.street === 2 ? 1.25 : 1.4)); return true; }
       if (this.actor >= 0 && now >= this.deadline) { const s = this.seats[this.actor], i = this.actor; s.timeouts++; s.sitOut = true; const owe = this.curBet - s.bet; if (owe <= 0) { s.acted = true; } else s.folded = true; this.bump(); this.settle(now, i); return true; }
       return false;
     }
@@ -183,7 +183,7 @@ class Table {
     const rev = {}; if (showAll) this.last.reveal.forEach(r => { rev[r.uid] = r.hole; });
     const pot = this.seats.reduce((a, s) => a + (s ? s.total : 0), 0), ro = this.live && this.runout, eq = ro ? this.equity() : null;
     const seats = this.seats.map((s, i) => s && ({ i, name: s.name, stack: s.stack, bet: this.live ? s.bet : 0, folded: s.folded && this.live, allin: s.allin && this.live, sitOut: s.sitOut, inHand: this.live && s.inHand, dealer: i === this.button && (this.live || !!this.last), sb: this.live && i === this.sbI, bb: this.live && i === this.bbI, turn: this.live && i === this.actor,
-      hole: s.uid === uid ? (s.hole.length ? s.hole.map(cardStr) : null) : (rev[s.uid] || (this.live && s.inHand && !s.folded ? (ro ? s.hole.map(cardStr) : ['??', '??']) : null)), act: this.live && s.inHand ? (s.lastAct || '') : '', eq: ro && s.inHand && !s.folded ? eq[s.uid] : undefined, me: s.uid === uid }));
+      hole: s.uid === uid ? (s.hole.length ? s.hole.map(cardStr) : null) : (rev[s.uid] || (this.live && s.inHand && !s.folded ? (ro ? s.hole.map(cardStr) : ['??', '??']) : null)), fd: !!(s.inHand && s.folded), act: this.live && s.inHand ? (s.lastAct || '') : '', eq: ro && s.inHand && !s.folded ? eq[s.uid] : undefined, me: s.uid === uid }));
     const my = me >= 0 ? this.seats[me] : null, turn = !!(my && this.live && this.actor === me);
     return { ver: this.ver, hand: this.handNo, live: this.live, runout: ro, street: this.street, board: this.board.map(cardStr), pot: this.live ? pot : 0, seats, button: this.button, last: this.last, rakePct: undefined,
       turn, deadline: this.live && this.actor >= 0 ? this.deadline : 0, nextAt: !this.live ? this.nextAt : 0, sb: this.sb, bb: this.bb,

@@ -10,8 +10,8 @@ let v = t.view('a', now); assert(v.runout && v.seats[1].hole[0] !== '??', 'oppon
 const sum = v.seats.filter(Boolean).reduce((a, s) => a + s.eq, 0); assert(sum >= 99 && sum <= 101, 'equity adds up ' + sum);
 assert.strictEqual(t.tick(now + 500), false); assert.strictEqual(t.board.length, 0, 'not dealt yet');
 now += 1000; t.tick(now); assert.strictEqual(t.board.length, 3, 'flop'); assert(t.live);
-now += 1000; t.tick(now); assert.strictEqual(t.board.length, 4, 'turn');
-now += 1000; t.tick(now); assert.strictEqual(t.board.length, 5, 'river'); assert(t.live, 'still live after river'); assert.throws(() => t.leave('a', now), /finishing/);
+now += 1000; t.tick(now); assert.strictEqual(t.board.length, 3, 'turn waits for the flop to finish turning'); now += 700; t.tick(now); assert.strictEqual(t.board.length, 4, 'turn');
+now += 1250; t.tick(now); assert.strictEqual(t.board.length, 5, 'river'); assert(t.live, 'still live after river'); assert.throws(() => t.leave('a', now), /finishing/);
 now += 1000; t.tick(now); assert(t.live, 'river is shown a bit longer'); now += 600; t.tick(now); assert(!t.live, 'finished'); assert.strictEqual(t.last.type, 'showdown');
 assert.strictEqual(t.seats[0].stack + t.seats[1].stack, 4000, 'chips conserved');
 console.log('runout test passed');
