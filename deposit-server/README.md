@@ -95,6 +95,8 @@ Off by default. Set `POKER=on` in Render's Environment to enable it.
 - If the server restarts, every seat is refunded from the last hand end. Render free instances that sleep will trigger this.
 - Not provably fair (server shuffle with crypto.randomInt). Collusion, bots and chip-dumping are real risks with real money; watch the admin tab and the `poker_hands` / `poker_log` tables.
 
+**Joining a table.** A player who sits down waits for the big blind: they are dealt in when the big blind reaches their seat. If there are fewer than two other players ready, everyone is dealt in straight away.
+
 **All-in run-out.** When everyone left in a hand is all-in, the cards are turned face up with each player's win chance, then the flop, turn and river are dealt slowly. `POKER_RUN_MS` sets the pause in milliseconds (default 2800); set it to 0 for the old instant deal.
 
 **Practice table (owner only).** Set `POKER_DEMO` to your account's email or display name (comma-separated for several). That account gets a "Play vs bots" card in the Poker lobby: a 1/2 table with 5 bots and free practice chips. No CR is used, nothing is paid, no rake, nothing is stored. To turn it off once real players are here, delete the `POKER_DEMO` variable (or leave it empty).
@@ -170,3 +172,10 @@ Players can turn CR into skins from the bot's own Steam inventory (Wallet → "W
 - Withdrawals above `SKIN_WD_AUTO` CR (default 300) wait for you: admin panel → "Skin payouts" → Approve or Refuse (refusing refunds the CR). A withdrawal with no answer from Steam for 3 h shows as "stuck": check Steam, then "Mark sent" or "Refund".
 - `SKIN_WD=0` switches it off. The bot needs no new variables, only the latest `bot.js` (it adds the `stock` and `give` jobs); the Steam mobile confirmation is done by the identity secret.
 - Skins worth more than `SKIN_WD_MAX_PRICE` USD (default 5000) are never offered. Skins that are not in stock can be ordered: the bot checks the Steam Market, the order shows in admin → "Skins to buy", and the withdrawal is sent by itself once the skin is in the bot inventory (refunded after `SKIN_WD_BUY_DAYS`, default 10).
+
+## Royal Shine (spinner)
+`royalshine.js` connects the Royal Shine slot (`royalshine/engine.js`, `royalshine/index.js`) to the CrystalDrop wallet.
+- API: `/spinners/royal-shine/{config,jackpots,jackpots/stream,state,spin,double,collect,fair/client-seed,fair/rotate}` (sign-in via the normal Bearer token).
+- Stakes come out of the playing balance (pool) and burn the 1x wager lock; wins are paid back into the pool when collected. Spins count towards total wagered and rakeback (`EDGE['Royal Shine']` in games.js).
+- Tables: `rs_jackpots` (the 4 shared pools) and `rs_user` (seeds, nonce, open win per player). Set `ROYAL_SHINE=off` to switch the game off.
+- Test: `node --no-warnings test_royalshine.js`
