@@ -2,7 +2,7 @@
 // takes the cost out of the playing balance and pays the win back in one step. The page only animates what the server returns.
 'use strict';
 const E = require('./gates_engine.js');
-const LEVELS = [0.01, 0.02, 0.05, 0.10, 0.20, 0.40, 0.60, 0.80, 1, 1.5, 2, 3, 4, 5, 8, 10, 15, 20, 25, 50, 100];
+const LEVELS = [0.20, 0.40, 0.60, 0.80, 1, 1.5, 2, 3, 4, 5, 8, 10, 15, 20, 25, 50, 100];
 const MAXPAY_C = 50000 * 100;
 
 module.exports = function init({ db, authUser, send, readBody, PLAY, cfg }) {

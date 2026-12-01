@@ -9,7 +9,7 @@ server.listen(0, async () => {
   const post = (p, b, tok) => J(p, { method: 'POST', body: JSON.stringify(b) }, tok);
   const su = await (await fetch(R + '/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'g@example.com', password: 'correct horse', name: 'Stormy', adult: true }) })).json();
   const tok = su.token, uid = su.user.id;
-  ok((await J('/config')).j.levels.length === 21, 'public config');
+  ok((await J('/config')).j.levels.length === 17, 'public config (min 0.20)');
   ok((await J('/balance')).s === 401 && (await post('/play', { stake: 1 })).s === 401, 'needs sign-in');
   ok((await post('/play', { stake: 1 }, tok)).s === 402, 'empty playing balance cannot play');
   db.prepare('UPDATE users SET pool_c=?, lock_c=? WHERE id=?').run(2000000, 30000, uid);   // 20,000 CR playing balance, 300 CR lock

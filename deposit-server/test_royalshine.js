@@ -10,7 +10,7 @@ server.listen(0, async () => {
   const post = (p, b, tok) => J(p, { method: 'POST', body: JSON.stringify(b) }, tok);
   const su = await (await fetch(B.replace('/spinners/royal-shine', '') + '/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'rs@example.com', password: 'correct horse', name: 'Shiner', adult: true }) })).json();
   const tok = su.token, uid = su.user.id; ok(!!tok, 'signup');
-  ok((await J('/config')).j.STAKES.length === 10, 'public config');
+  { const c = (await J('/config')).j; ok(c.STAKES.length === 9 && c.STAKES[0] === 0.2, 'public config (min stake 0.20)'); }
   ok((await J('/jackpots')).j.pools.length === 4, 'public jackpots');
   ok((await J('/state')).s === 401, 'state needs sign-in');
   ok((await post('/spin', { stake: 1 })).s === 401, 'spin needs sign-in');

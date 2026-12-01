@@ -22,7 +22,7 @@ const WEIGHTS = [
 const STRIP_SEED = 20261202;
 
 // Site-wide and game limits
-const STAKES = [0.10,0.20,0.50,1,2,5,10,20,50,100];   // CR, total for 10 lines
+const STAKES = [0.20,0.50,1,2,5,10,20,50,100];   // CR, total for 10 lines
 const MAX_WIN_X = 5000;          // × stake, line + scatter wins
 const MAX_PAYOUT = 50000;        // CR, CrystalDrop site rule: cap on line+scatter wins and on double-up (jackpots are not capped)
 const DOUBLE_MAX_STEPS = 5;
