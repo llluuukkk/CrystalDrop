@@ -185,7 +185,7 @@ CREATE TABLE IF NOT EXISTS sess (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, gam
       if (POST && P === '/rakeback/claim') return send(res, 200, tx(() => {
         const r = db.prepare('SELECT rb_acc FROM users WHERE id=?').get(u.id), c = Math.floor((r ? r.rb_acc : 0) + 1e-9);
         if (c < 1) throw err('No rakeback to claim yet.');
-        db.prepare('UPDATE users SET bal_c = bal_c + ?, rb_acc = rb_acc - ?, rb_paid_c = rb_paid_c + ? WHERE id=?').run(c, c, c, u.id);
+        db.prepare('UPDATE users SET bal_c = bal_c + ?, lock_c = lock_c + ?, rb_acc = rb_acc - ?, rb_paid_c = rb_paid_c + ? WHERE id=?').run(c, c, c, c, u.id);   // free CR carries a 1x wager lock too
         db.prepare('INSERT INTO ledger (user_id,amount,reason,ref,created_at) VALUES (?,?,?,?,?)').run(u.id, toCR(c), 'rakeback', 'rb:' + u.id + ':' + Date.now(), Date.now());
         return { ok: true, claimed: toCR(c), ...wout(u.id), rakeback: rbOf(u.id) }; })), true;
       if (GET && P === '/fair') return send(res, 200, { ok: true, ...fairPub(u.id) }), true;
