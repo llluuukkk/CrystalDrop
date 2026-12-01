@@ -357,7 +357,7 @@ const Roulette = { lim: [0.01, 5000], total(p) { const b = p.bets; if (!b || typ
     return { mult: cents(P) / stake, view: { n }, label: n + ' ' + (n === 0 ? 'green' : RED.has(n) ? 'red' : 'black') }; } };
 
 // ---- Plinko ----
-const plTbl = (risk, R) => { const h = PLT[risk][R]; return h.concat((R % 2 === 0 ? h.slice(0, -1) : h).slice().reverse()).map(x => x >= 1000 ? x : x * K); };
+const plTbl = (risk, R) => { const h = PLT[risk][R]; return h.concat((R % 2 === 0 ? h.slice(0, -1) : h).slice().reverse()).map(x => x); };   // Plinko pays its table as is (about 99% back)
 const Plinko = { lim: [0.01, 1000], bet(d, p) {
   const risk = p.risk, R = +p.rows; if (!PLT[risk] || !PLT[risk][R]) throw err('bad plinko setup');
   const path = Array.from({ length: R }, () => d() < .5 ? -1 : 1), k = path.filter(x => x > 0).length, m = plTbl(risk, R)[k];
@@ -369,7 +369,7 @@ const Keno = { lim: [0.01, 10000], bet(d, p) {
   if (!Array.isArray(pk) || !pk.length || pk.length > 10 || new Set(pk).size !== pk.length || pk.some(x => !Number.isInteger(x) || x < 0 || x >= N)) throw err('Pick 1 to 10 numbers');
   const dr = []; while (dr.length < 10) { const v = ri(d, N); if (!dr.includes(v)) dr.push(v); }
   const hits = pk.filter(x => dr.includes(x)).length;
-  return { mult: (KT[risk][pk.length - 1][hits] || 0) * K, view: { draw: dr, hits }, label: hits + ' hits' }; } };
+  return { mult: (KT[risk][pk.length - 1][hits] || 0), view: { draw: dr, hits }, label: hits + ' hits' }; } };
 
 // ---- Baccarat ----
 const bv = c => c.r >= 10 ? 0 : c.r, btot = a => a.reduce((x, c) => x + bv(c), 0) % 10;
@@ -525,6 +525,6 @@ Tower.resume = st => ({ view: { row: st.row, C: st.C, BD: st.BD, picks: st.picks
 Chicken.resume = st => ({ view: { k: st.k }, p: { d: st.di } });
 Blackjack.resume = G => ({ view: bjPub(G), p: {} });
 // approximate theoretical house edge per game (share of each stake the house keeps); rakeback pays back 4% of it on every wager
-const EDGE = { Dice: 1 - .99 * K, Limbo: 1 - .99 * K, 'Coin Flip': 1 - .98 * K, Plinko: .03, Keno: .03, Mines: 1 - .96 * K, Tower: 1 - .96 * K, 'Duck Cross': 1 - .96 * K, 'Hi-Lo': 1 - .96 * K, Roulette: .027, Blackjack: .005, Baccarat: .0124 };
+const EDGE = { Dice: 1 - .99 * K, Limbo: 1 - .99 * K, 'Coin Flip': 1 - .98 * K, Plinko: .01, Keno: .01, Mines: 1 - .96 * K, Tower: 1 - .96 * K, 'Duck Cross': 1 - .96 * K, 'Hi-Lo': 1 - .96 * K, Roulette: .027, Blackjack: .005, Baccarat: .0124 };
 module.exports = {
   EDGE, MAXPAY, UPCAT, Dice, Limbo, Flip, Roulette, Plinko, Keno, Baccarat, Mines, HiLo, Tower, Chicken, War, Blackjack, Upgrader, upChance, cents, plTbl, mnMult, twM, chM, hlStep, err, TWD, CHD, GAMES: { Dice, Limbo, 'Coin Flip': Flip, Roulette, Plinko, Keno, Baccarat, Mines, 'Hi-Lo': HiLo, Tower, 'Duck Cross': Chicken, War, Blackjack } };
