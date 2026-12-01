@@ -379,6 +379,7 @@ const PLAY = require('./play.js')({ db, send, readBody, authUser, cfg });
 const SPORTS = require('./sports.js')({ db, send, readBody, authUser, cfg, PLAY });
 const POKER = require('./poker.js')({ db, send, readBody, authUser, cfg, PLAY });
 const RSHINE = require('./royalshine.js')({ db, authUser, PLAY, cfg });
+const GATES = require('./gates.js')({ db, authUser, send, readBody, PLAY, cfg });
 const ADMIN = require('./admin.js')({ db, cfg, send, readBody, PLAY, SPORTS, POKER, killSessions: uid => ET.killSess.run(uid), reverseSkin, WD, wdQueueJob, wdPub, APPS });
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), ip = req.socket.remoteAddress;
@@ -388,6 +389,7 @@ const server = http.createServer(async (req, res) => {
     if (await SPORTS.route(req, res, url)) return;
     if (await POKER.route(req, res, url)) return;
     if (await RSHINE.route(req, res, url)) return;
+    if (await GATES.route(req, res, url)) return;
     if (await PLAY.route(req, res, url)) return;
     if (req.method === 'POST' && url.pathname === '/captcha/verify') {      // Cloudflare Turnstile check (set TURNSTILE_SECRET)
       let b; try { b = JSON.parse(await readBody(req)); } catch (e) { return send(res, 400, { error: 'bad json' }); }

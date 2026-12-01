@@ -525,6 +525,6 @@ Tower.resume = st => ({ view: { row: st.row, C: st.C, BD: st.BD, picks: st.picks
 Chicken.resume = st => ({ view: { k: st.k }, p: { d: st.di } });
 Blackjack.resume = G => ({ view: bjPub(G), p: {} });
 // approximate theoretical house edge per game (share of each stake the house keeps); rakeback pays back 4% of it on every wager
-const EDGE = { Dice: 1 - .99 * K, Limbo: 1 - .99 * K, 'Coin Flip': 1 - .98 * K, Plinko: .01, Keno: .01, Mines: 1 - .96 * K, Tower: 1 - .96 * K, 'Duck Cross': 1 - .96 * K, 'Hi-Lo': 1 - .96 * K, Roulette: .027, Blackjack: .005, Baccarat: .0124, 'Royal Shine': .039 };
+const EDGE = { Dice: 1 - .99 * K, Limbo: 1 - .99 * K, 'Coin Flip': 1 - .98 * K, Plinko: .01, Keno: .01, Mines: 1 - .96 * K, Tower: 1 - .96 * K, 'Duck Cross': 1 - .96 * K, 'Hi-Lo': 1 - .96 * K, Roulette: .027, Blackjack: .005, Baccarat: .0124, 'Royal Shine': .039, "Cfcbell's Gates": .047 };
 module.exports = {
   EDGE, MAXPAY, UPCAT, Dice, Limbo, Flip, Roulette, Plinko, Keno, Baccarat, Mines, HiLo, Tower, Chicken, War, Blackjack, Upgrader, upChance, cents, plTbl, mnMult, twM, chM, hlStep, err, TWD, CHD, GAMES: { Dice, Limbo, 'Coin Flip': Flip, Roulette, Plinko, Keno, Baccarat, Mines, 'Hi-Lo': HiLo, Tower, 'Duck Cross': Chicken, War, Blackjack } };
