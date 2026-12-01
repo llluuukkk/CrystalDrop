@@ -2,7 +2,7 @@
 // wins go back in, the 1x wager lock / total wagered / rakeback work exactly like the other games.
 'use strict';
 const crypto = require('crypto');
-const { createRoyalShine } = require('./royalshine/index.js');
+const { createRoyalShine } = require('./royalshine_game.js');
 
 module.exports = function init({ db, authUser, PLAY, cfg }) {
   const { tx, spend, earn, toC, W } = PLAY.kit;

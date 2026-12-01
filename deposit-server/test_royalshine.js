@@ -2,7 +2,7 @@
 process.env.DB_FILE = '/tmp/rs_test.db'; try { require('fs').unlinkSync('/tmp/rs_test.db'); } catch (e) {}
 process.env.PROVIDER = 'mock'; process.env.ADMIN_TOKEN = 't'; process.env.SITE_URL = 'https://site.test'; process.env.EMAIL_PROVIDER = 'console';
 const { server, db } = require('./server.js'); const crypto = require('crypto'); let fails = 0;
-const E = require('./royalshine/engine');
+const E = require('./royalshine_engine.js');
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m); } else console.log('PASS ' + m); };
 server.listen(0, async () => {
   const B = 'http://localhost:' + server.address().port + '/spinners/royal-shine';

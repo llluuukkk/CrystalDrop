@@ -174,7 +174,7 @@ Players can turn CR into skins from the bot's own Steam inventory (Wallet → "W
 - Skins worth more than `SKIN_WD_MAX_PRICE` USD (default 5000) are never offered. Skins that are not in stock can be ordered: the bot checks the Steam Market, the order shows in admin → "Skins to buy", and the withdrawal is sent by itself once the skin is in the bot inventory (refunded after `SKIN_WD_BUY_DAYS`, default 10).
 
 ## Royal Shine (spinner)
-`royalshine.js` connects the Royal Shine slot (`royalshine/engine.js`, `royalshine/index.js`) to the CrystalDrop wallet.
+`royalshine.js` connects the Royal Shine slot (`royalshine_engine.js`, `royalshine_game.js`) to the CrystalDrop wallet.
 - API: `/spinners/royal-shine/{config,jackpots,jackpots/stream,state,spin,double,collect,fair/client-seed,fair/rotate}` (sign-in via the normal Bearer token).
 - Stakes come out of the playing balance (pool) and burn the 1x wager lock; wins are paid back into the pool when collected. Spins count towards total wagered and rakeback (`EDGE['Royal Shine']` in games.js).
 - Tables: `rs_jackpots` (the 4 shared pools) and `rs_user` (seeds, nonce, open win per player). Set `ROYAL_SHINE=off` to switch the game off.
