@@ -310,7 +310,7 @@ const upCat = UP_RAW.slice(UP_RAW.indexOf('`') + 1, UP_RAW.lastIndexOf('`')).spl
   .sort((a, b) => a.price - b.price).map((x, i) => ({ ...x, id: i }));
 const UPCAT = upCat;
 const ri = (d, n) => Math.floor(d() * n);
-const K = 0.98;   // house-edge factor: every payout (except Roulette and Blackjack) is scaled by this, so the edge is 2% of the stake bigger
+const K = 1;   // house-edge factor (1 = the base edges below: Dice/Limbo 1%, Coin Flip 2%, Mines/Tower/Hi-Lo/Duck Cross/Upgrader 4%)
 const SU = '♠♥♦♣';
 const err = m => { const e = new Error(m); e.user = true; return e; };
 const isNum = x => typeof x === 'number' && isFinite(x);
