@@ -179,3 +179,6 @@ Players can turn CR into skins from the bot's own Steam inventory (Wallet → "W
 - Stakes come out of the playing balance (pool) and burn the 1x wager lock; wins are paid back into the pool when collected. Spins count towards total wagered and rakeback (`EDGE['Royal Shine']` in games.js).
 - Tables: `rs_jackpots` (the 4 shared pools) and `rs_user` (seeds, nonce, open win per player). Set `ROYAL_SHINE=off` to switch the game off.
 - Test: `node --no-warnings test_royalshine.js`
+
+## Cfcbell's Gates (spinner)
+`gates.js` + `gates_engine.js`. The server plays the whole round (tumbles, multiplier shards, Storm Spins) with the player's provably-fair seeds (the same ones as the other games, `makeFairRng(serverSeed, clientSeed, nonce)`), takes the cost (x1, ante x1.25, buy x100) out of the playing balance and pays the win back, capped at 50,000 CR. API: `GET /spinners/cfcbells-gates/{config,balance}`, `POST /spinners/cfcbells-gates/play {stake, ante, buy}`. `GATES=off` switches it off. Test: `node --no-warnings test_gates.js`

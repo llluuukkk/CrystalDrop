@@ -43,7 +43,7 @@ class Table {
 
   sit(i, uid, name, stack) {
     if (!(i >= 0 && i < this.n)) throw err('No such seat.'); if (this.seats[i]) throw err('That seat is taken.'); if (this.idx(uid) >= 0) throw err('You are already at this table.');
-    this.seats[i] = { uid, name, stack, bet: 0, total: 0, hole: [], folded: false, allin: false, acted: false, canRaise: true, inHand: false, sitOut: false, timeouts: 0, since: 0, gone: false };
+    this.seats[i] = { uid, name, stack, bet: 0, total: 0, hole: [], folded: false, allin: false, acted: false, canRaise: true, inHand: false, sitOut: false, timeouts: 0, since: 0, gone: false, waitBB: true };
     this.bump(); return i;
   }
   inLiveHand(s) { return this.live && s.inHand; }
@@ -59,8 +59,15 @@ class Table {
 
   // ---- hand flow ----
   startHand(now) {
-    const el = this.seats.map((s, i) => (s && !s.sitOut && !s.gone && s.stack > 0 ? i : -1)).filter(i => i >= 0);
+    let el = this.seats.map((s, i) => (s && !s.sitOut && !s.gone && s.stack > 0 ? i : -1)).filter(i => i >= 0);
     if (el.length < 2) return false;
+    // a player who has just sat down waits until the big blind reaches them (unless there is nobody else to play)
+    const ready = el.filter(i => !this.seats[i].waitBB);
+    if (ready.length < 2) el.forEach(i => { this.seats[i].waitBB = false; });
+    else {
+      const blinds = e => { const isE = i => e.includes(i), b = this.nextFrom(this.button < 0 ? this.n - 1 : this.button, isE), sb = e.length === 2 ? b : this.nextFrom(b, isE); return this.nextFrom(sb, isE); };
+      let cur = ready.slice(); el.filter(i => this.seats[i].waitBB).forEach(w => { const t = cur.concat([w]); if (blinds(t) === w) { cur = t; this.seats[w].waitBB = false; } }); el = cur;
+    }
     this.seats.forEach(s => { if (s) { s.lastAct = ''; s.hole = []; s.bet = 0; s.total = 0; s.folded = false; s.allin = false; s.acted = false; s.canRaise = true; s.inHand = false; } });
     el.forEach(i => { this.seats[i].inHand = true; });
     const isEl = i => el.includes(i); this.button = this.nextFrom(this.button < 0 ? this.n - 1 : this.button, isEl);
@@ -183,7 +190,7 @@ class Table {
     const rev = {}; if (showAll) this.last.reveal.forEach(r => { rev[r.uid] = r.hole; });
     const pot = this.seats.reduce((a, s) => a + (s ? s.total : 0), 0), ro = this.live && this.runout, eq = ro ? this.equity() : null;
     const seats = this.seats.map((s, i) => s && ({ i, name: s.name, stack: s.stack, bet: this.live ? s.bet : 0, folded: s.folded && this.live, allin: s.allin && this.live, sitOut: s.sitOut, inHand: this.live && s.inHand, dealer: i === this.button && (this.live || !!this.last), sb: this.live && i === this.sbI, bb: this.live && i === this.bbI, turn: this.live && i === this.actor,
-      hole: s.uid === uid ? (s.hole.length ? s.hole.map(cardStr) : null) : (rev[s.uid] || (this.live && s.inHand && !s.folded ? (ro ? s.hole.map(cardStr) : ['??', '??']) : null)), fd: !!(s.inHand && s.folded), act: this.live && s.inHand ? (s.lastAct || '') : '', eq: ro && s.inHand && !s.folded ? eq[s.uid] : undefined, me: s.uid === uid }));
+      hole: s.uid === uid ? (s.hole.length ? s.hole.map(cardStr) : null) : (rev[s.uid] || (this.live && s.inHand && !s.folded ? (ro ? s.hole.map(cardStr) : ['??', '??']) : null)), fd: !!(s.inHand && s.folded), wait: !!s.waitBB, act: this.live && s.inHand ? (s.lastAct || '') : '', eq: ro && s.inHand && !s.folded ? eq[s.uid] : undefined, me: s.uid === uid }));
     const my = me >= 0 ? this.seats[me] : null, turn = !!(my && this.live && this.actor === me);
     return { ver: this.ver, hand: this.handNo, live: this.live, runout: ro, street: this.street, board: this.board.map(cardStr), pot: this.live ? pot : 0, seats, button: this.button, last: this.last, rakePct: undefined,
       turn, deadline: this.live && this.actor >= 0 ? this.deadline : 0, nextAt: !this.live ? this.nextAt : 0, sb: this.sb, bb: this.bb,
