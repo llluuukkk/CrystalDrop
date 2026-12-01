@@ -42,5 +42,11 @@ server.listen(0, async () => {
   ok(last.s === 200 && Math.abs(again.totalX * 2 - last.j.payout) < 0.011 && crypto.createHash('sha256').update(lf.ss).digest('hex') === last.j.fair.sh && last.j.fair.n === lf.n, 'a round replays exactly from its seeds (provably fair)');
   // cap: a 5000x win at stake 100 would be 500,000 CR but the site pays at most 50,000
   const rr = E.playRound(() => 0.5, {}); ok(typeof rr.totalX === 'number', 'engine runs');
+  { const D = R + '/spinners/cfcbells-gates-demo', H = { 'Content-Type': 'application/json', 'X-Demo-Id': 'demo-test-654321' }, p1 = pool(), rb = db.prepare('SELECT COUNT(*) c FROM rounds').get().c;
+    ok((await fetch(D + '/balance')).status === 401, 'demo needs a demo id');
+    const b0 = await (await fetch(D + '/balance', { headers: H })).json(); ok(b0.balance === 1000, 'demo starts with 1,000 pretend CR');
+    const pr = await (await fetch(D + '/play', { method: 'POST', headers: H, body: JSON.stringify({ stake: 10 }) })).json();
+    ok(pr.base && pr.balanceAfterStake === 990 && Math.abs(pr.balance - (990 + pr.payout)) < 1e-9, 'demo round plays on pretend CR');
+    ok(pool() === p1 && db.prepare('SELECT COUNT(*) c FROM rounds').get().c === rb, 'demo never touches the real wallet or history'); }
   console.log(fails ? 'FAILED ' + fails : 'ALL PASSED', '(Storm Spins in ' + fsN + '/300)'); process.exit(fails ? 1 : 0);
 });

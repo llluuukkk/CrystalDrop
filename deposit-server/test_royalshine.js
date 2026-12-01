@@ -67,5 +67,14 @@ server.listen(0, async () => {
   ok(!!jp, 'a jackpot landed within ' + spent + ' max-stake spins');
   if (jp) { ok(jp.win >= jp.jackpot.amount && jp.jackpot.amount >= E.JP_SEED[jp.jackpot.tier], 'win includes the jackpot (' + jp.jackpot.name + ' ' + jp.jackpot.amount + ')');
     const pj2 = JSON.parse(db.prepare('SELECT pools FROM rs_jackpots WHERE id=1').get().pools); ok(pj2[jp.jackpot.tier] < jp.jackpot.amount || jp.jackpot.amount <= E.JP_SEED[jp.jackpot.tier] + 5, 'that pool was reset to its seed'); }
+  // demo mode: pretend CR, no sign-in, real wallets untouched
+  { const D = 'http://localhost:' + server.address().port + '/spinners/royal-shine-demo', H = { 'Content-Type': 'application/json', 'X-Demo-Id': 'demo-test-123456' };
+    const realBefore = bal0(), roundsBefore = db.prepare("SELECT COUNT(*) c FROM rounds").get().c;
+    ok((await fetch(D + '/state')).status === 401, 'demo needs a demo id');
+    const st = await (await fetch(D + '/state', { headers: H })).json(); ok(st.balance === 1000, 'demo starts with 1,000 pretend CR');
+    const sp = await (await fetch(D + '/spin', { method: 'POST', headers: H, body: JSON.stringify({ stake: 10 }) })).json();
+    ok(sp.grid && Math.abs(sp.balance - (990 + (sp.round ? 0 : 0))) < 1e-9 || sp.balance <= 990, 'demo spin takes the stake from the pretend balance');
+    ok(bal0() === realBefore && db.prepare("SELECT COUNT(*) c FROM rounds").get().c === roundsBefore, 'demo never touches the real wallet or history');
+    ok((await fetch(D + '/jackpots')).status === 200, 'demo jackpots available'); }
   console.log(fails ? 'FAILED ' + fails : 'ALL PASSED', '(hits ' + hits + '/400, jackpots ' + big + ')'); process.exit(fails ? 1 : 0);
 });
