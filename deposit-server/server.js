@@ -378,8 +378,9 @@ const pub = d => ({ open: !!d.open, id: d.id, status: d.status, confirmations: d
 const PLAY = require('./play.js')({ db, send, readBody, authUser, cfg });
 const SPORTS = require('./sports.js')({ db, send, readBody, authUser, cfg, PLAY });
 const POKER = require('./poker.js')({ db, send, readBody, authUser, cfg, PLAY });
-const RSHINE = require('./royalshine.js')({ db, authUser, PLAY, cfg });
-const GATES = require('./gates.js')({ db, authUser, send, readBody, PLAY, cfg });
+const optGame = (file, args) => { try { return require(file)(args); } catch (e) { console.warn('[games] ' + file + ' not loaded: ' + e.message.split('\n')[0]); return { route: async () => false }; } };   // a missing game file never stops the site
+const RSHINE = optGame('./royalshine.js', { db, authUser, PLAY, cfg });
+const GATES = optGame('./gates.js', { db, authUser, send, readBody, PLAY, cfg });
 const ADMIN = require('./admin.js')({ db, cfg, send, readBody, PLAY, SPORTS, POKER, killSessions: uid => ET.killSess.run(uid), reverseSkin, WD, wdQueueJob, wdPub, APPS });
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), ip = req.socket.remoteAddress;
