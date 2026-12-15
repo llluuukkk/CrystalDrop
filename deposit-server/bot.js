@@ -71,7 +71,7 @@ function steamAdapter(env = process.env) {
   const SteamUser = require('steam-user'), SteamCommunity = require('steamcommunity'), TradeOfferManager = require('steam-tradeoffer-manager'), SteamTotp = require('steam-totp');
   const client = new SteamUser(), community = new SteamCommunity(), ttl = (+env.OFFER_TTL_MIN || 20) * 60e3;
   const manager = new TradeOfferManager({ steam: client, community, language: 'en', pollInterval: 5000, cancelTime: ttl, useAccessToken: true });
-  const S = TradeOfferManager.EOfferState; let ready = false; const subs = [];
+  const S = TradeOfferManager.ETradeOfferState; let ready = false; const subs = [];
   const name = { [S.Accepted]: 'accepted', [S.Declined]: 'declined', [S.Canceled]: 'canceled', [S.Expired]: 'expired', [S.Invalid]: 'invalid', [S.InvalidItems]: 'invalid', [S.CanceledBySecondFactor]: 'canceled', [S.Countered]: 'declined', [S.Active]: 'unknown', [S.CreatedNeedsConfirmation]: 'unknown', [S.InEscrow]: 'unknown' };
   const emit = ev => subs.forEach(f => f(ev));
   const login = () => client.logOn({ accountName: env.STEAM_BOT_USER, password: env.STEAM_BOT_PASS, twoFactorCode: SteamTotp.generateAuthCode(env.STEAM_SHARED_SECRET) });
